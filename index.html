@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>TABU Christmas 26 - Wolpertingers vs Boars</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            color: #fff;
+            overflow-x: hidden;
+            overflow-y: auto;
+        }
+
+        /* Retro Billboard Scoreboard */
+        .scoreboard {
+            background: linear-gradient(180deg, #2d1810 0%, #1a0f08 100%);
+            border: 8px solid #8b4513;
+            border-radius: 15px;
+            padding: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 2px 10px rgba(255, 255, 255, 0.1);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .scoreboard::before {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            background: linear-gradient(45deg, #d4a574, #8b6f47);
+            border-radius: 18px;
+            z-index: -1;
+        }
+
+        .scoreboard-title {
+            text-align: center;
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+        }
+
+        .teams-container {
+            display: flex;
+            justify-content: space-around;
+            gap: 15px;
+        }
+
+        .team-section {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            border: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .team-section:hover {
+            transform: scale(1.05);
+        }
+
+        .team-section.active {
+            border-color: #ffd700;
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .team-section.wolpertingers {
+            border-top: 4px solid #10b981;
+        }
+
+        .team-section.boars {
+            border-top: 4px solid #ef4444;
+        }
+
+        .team-name {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .team-section.wolpertingers .team-name {
+            color: #10b981;
+        }
+
+        .team-section.boars .team-name {
+            color: #ef4444;
+        }
+
+        .team-score {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 10px rgba(255, 215, 0, 0.5);
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            line-height: 1;
+        }
+
+        /* Timer Section */
+        .timer-section {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 6px;
+            margin-bottom: 10px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .timer-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            margin-bottom: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-display.warning {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 4px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 0.85em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn:disabled:active {
+            transform: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 1.2em;
+            min-width: 50px;
+        }
+
+        .timer-adjust {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .timer-adjust span {
+            font-size: 0.9em;
+            min-width: 60px;
+        }
+
+        /* Card Section */
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: stretch;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #ffffff, #f0f0f0);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+            border: 5px solid #8b4513;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(45deg, #d4a574, #c19a6b);
+            border-radius: 22px;
+            z-index: -1;
+        }
+
+        .card:active {
+            transform: scale(0.98);
+        }
+
+        .card.highlight-red {
+            animation: flashRed 0.5s;
+        }
+
+        .card.highlight-green {
+            animation: flashGreen 0.5s;
+            border: 5px solid #10b981 !important;
+        }
+
+        @keyframes flashRed {
+            0%, 100% { background: linear-gradient(145deg, #ffffff, #f0f0f0); }
+            50% { background: linear-gradient(145deg, #ff6b6b, #ee5a6f); transform: scale(1.05); }
+        }
+
+        @keyframes flashGreen {
+            0%, 100% { background: linear-gradient(145deg, #ffffff, #f0f0f0); }
+            50% { background: linear-gradient(145deg, #10b981, #059669); transform: scale(1.05); }
+        }
+
+        .card-word {
+            font-size: 3em;
+            font-weight: bold;
+            color: #1e3c72;
+            text-align: center;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            line-height: 1.2;
+        }
+
+        .card-divider {
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #8b4513, transparent);
+            margin-bottom: 20px;
+        }
+
+        .forbidden-words {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .forbidden-word {
+            font-size: 1.4em;
+            color: #dc2626;
+            text-align: center;
+            font-weight: bold;
+            padding: 10px;
+            background: rgba(239, 68, 68, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #dc2626;
+        }
+
+        .game-message {
+            text-align: center;
+            font-size: 1.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .game-over {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .game-over h2 {
+            font-size: 2.5em;
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+
+        .game-over p {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            body {
+                height: 100vh;
+                overflow-y: hidden;
+            }
+
+            .scoreboard {
+                padding: 8px;
+                margin-bottom: 10px;
+                flex-shrink: 0;
+            }
+
+            .scoreboard-title {
+                font-size: 1.2em;
+                letter-spacing: 1px;
+                margin-bottom: 8px;
+            }
+
+            .team-section {
+                padding: 8px;
+            }
+
+            .team-name {
+                font-size: 1em;
+                margin-bottom: 5px;
+            }
+
+            .team-score {
+                font-size: 2em;
+            }
+
+            .timer-section {
+                padding: 5px;
+                margin-bottom: 5px;
+                flex-shrink: 0;
+            }
+
+            .timer-display {
+                font-size: 1.2em;
+                margin-bottom: 4px;
+            }
+
+            .card-container {
+                padding: 8px;
+                height: 75vh;
+                overflow-y: auto;
+            }
+
+            .card {
+                padding: 20px;
+                height: 100%;
+                max-width: 100%;
+            }
+
+            .card-word {
+                font-size: 2.5em;
+                margin-bottom: 16px;
+                letter-spacing: 2px;
+            }
+
+            .card-divider {
+                margin-bottom: 16px;
+            }
+
+            .forbidden-words {
+                gap: 10px;
+            }
+
+            .forbidden-word {
+                font-size: 1.2em;
+                padding: 8px;
+            }
+
+            .btn {
+                padding: 6px 12px;
+                font-size: 0.75em;
+            }
+
+            .timer-adjust span {
+                font-size: 0.8em;
+                min-width: 50px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            body {
+                padding: 5px;
+            }
+
+            .scoreboard {
+                padding: 6px;
+            }
+
+            .teams-container {
+                gap: 8px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            .card-word {
+                font-size: 2em;
+                margin-bottom: 12px;
+            }
+
+            .forbidden-word {
+                font-size: 1.1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+        <div class="scoreboard-title">⚔️ TABU ARENA ⚔️</div>
+        <div class="teams-container">
+            <div class="team-section wolpertingers" id="team-wolpertingers" onclick="startGame('wolpertingers')">
+                <div class="team-name">🦌 Wolpertingers</div>
+                <div class="team-score" id="score-wolpertingers">0</div>
+            </div>
+            <div class="team-section boars" id="team-boars" onclick="startGame('boars')">
+                <div class="team-name">🐗 Boars</div>
+                <div class="team-score" id="score-boars">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timer Section -->
+    <div class="timer-section">
+        <div class="timer-display" id="timer-display">1:30</div>
+        <div class="timer-adjust">
+            <button class="btn btn-secondary btn-small" id="btn-decrease" onclick="adjustTime(-10)">-10s</button>
+            <span id="timer-setting">90s</span>
+            <button class="btn btn-secondary btn-small" id="btn-increase" onclick="adjustTime(10)">+10s</button>
+        </div>
+        <div class="timer-controls">
+            <button class="btn btn-primary" id="pause-btn" onclick="togglePause()" style="display: none;">Pause</button>
+            <button class="btn btn-warning" id="reset-btn" onclick="resetGame()" style="display: none;">Reset</button>
+        </div>
+    </div>
+
+    <!-- Card Container -->
+    <div class="card-container" id="card-container">
+        <div class="game-message">
+            👆 Tippe auf ein Team um zu starten!
+        </div>
+    </div>
+
+    <script>
+        // Game Data - Christmas 26: Umweltschutz, Fussball, Schach, Drohnenbau, Bahn (je 30)
+        const questions = [
+            // ---- Umweltschutz für Anfänger ----
+            {
+                word2beguessed: "Mülltrennung",
+                wordsnotallowed: ["Tonne", "gelb", "Abfall", "sortieren", "Papier"]
+            },
+            {
+                word2beguessed: "Recycling",
+                wordsnotallowed: ["wiederverwerten", "Müll", "Kreislauf", "Plastik", "neu"]
+            },
+            {
+                word2beguessed: "Solaranlage",
+                wordsnotallowed: ["Sonne", "Dach", "Strom", "Panel", "Energie"]
+            },
+            {
+                word2beguessed: "Windrad",
+                wordsnotallowed: ["Wind", "drehen", "Strom", "Flügel", "Energie"]
+            },
+            {
+                word2beguessed: "Klimawandel",
+                wordsnotallowed: ["Erwärmung", "CO2", "Temperatur", "Erde", "global"]
+            },
+            {
+                word2beguessed: "Pfandflasche",
+                wordsnotallowed: ["Geld", "zurückgeben", "Automat", "Supermarkt", "Glas"]
+            },
+            {
+                word2beguessed: "Kompost",
+                wordsnotallowed: ["Garten", "Biomüll", "Erde", "Würmer", "verrotten"]
+            },
+            {
+                word2beguessed: "Mikroplastik",
+                wordsnotallowed: ["klein", "Meer", "Kunststoff", "Teilchen", "Fisch"]
+            },
+            {
+                word2beguessed: "Fahrrad",
+                wordsnotallowed: ["treten", "Räder", "Pedale", "fahren", "Lenker"]
+            },
+            {
+                word2beguessed: "Stoffbeutel",
+                wordsnotallowed: ["Tasche", "einkaufen", "Plastiktüte", "tragen", "wiederverwenden"]
+            },
+            {
+                word2beguessed: "Regenwald",
+                wordsnotallowed: ["Bäume", "Amazonas", "Urwald", "abholzen", "tropisch"]
+            },
+            {
+                word2beguessed: "Eisbär",
+                wordsnotallowed: ["Arktis", "weiss", "Eis", "schmelzen", "Tier"]
+            },
+            {
+                word2beguessed: "Elektroauto",
+                wordsnotallowed: ["Strom", "Batterie", "laden", "Tesla", "leise"]
+            },
+            {
+                word2beguessed: "Wasser sparen",
+                wordsnotallowed: ["Hahn", "duschen", "zudrehen", "Verbrauch", "Tropfen"]
+            },
+            {
+                word2beguessed: "Biomüll",
+                wordsnotallowed: ["Tonne", "braun", "Kompost", "Essensreste", "Schalen"]
+            },
+            {
+                word2beguessed: "Treibhauseffekt",
+                wordsnotallowed: ["Gase", "Erde", "warm", "CO2", "Atmosphäre"]
+            },
+            {
+                word2beguessed: "Ozonschicht",
+                wordsnotallowed: ["Loch", "Sonne", "Schutz", "UV", "Himmel"]
+            },
+            {
+                word2beguessed: "Bio-Lebensmittel",
+                wordsnotallowed: ["Siegel", "Bauer", "Pestizide", "Supermarkt", "natürlich"]
+            },
+            {
+                word2beguessed: "Naturschutzgebiet",
+                wordsnotallowed: ["Tiere", "Pflanzen", "geschützt", "betreten", "Park"]
+            },
+            {
+                word2beguessed: "Bienen",
+                wordsnotallowed: ["Honig", "summen", "Blumen", "Insekt", "stechen"]
+            },
+            {
+                word2beguessed: "Plastikmüll",
+                wordsnotallowed: ["Meer", "Kunststoff", "Abfall", "Verpackung", "Tüte"]
+            },
+            {
+                word2beguessed: "Strom sparen",
+                wordsnotallowed: ["Licht", "ausschalten", "Stecker", "Energie", "Rechnung"]
+            },
+            {
+                word2beguessed: "Second Hand",
+                wordsnotallowed: ["gebraucht", "Kleidung", "Flohmarkt", "kaufen", "alt"]
+            },
+            {
+                word2beguessed: "Regionale Produkte",
+                wordsnotallowed: ["Nähe", "Bauer", "Markt", "Transport", "heimisch"]
+            },
+            {
+                word2beguessed: "Aufforstung",
+                wordsnotallowed: ["Bäume", "pflanzen", "Wald", "neu", "Setzling"]
+            },
+            {
+                word2beguessed: "Luftverschmutzung",
+                wordsnotallowed: ["Abgase", "Smog", "atmen", "dreckig", "Fabrik"]
+            },
+            {
+                word2beguessed: "Fridays for Future",
+                wordsnotallowed: ["Greta", "Schüler", "Demo", "Freitag", "Klima"]
+            },
+            {
+                word2beguessed: "Wärmepumpe",
+                wordsnotallowed: ["Heizung", "Haus", "Strom", "Luft", "warm"]
+            },
+            {
+                word2beguessed: "Nachhaltigkeit",
+                wordsnotallowed: ["Zukunft", "Umwelt", "Ressourcen", "schonen", "langfristig"]
+            },
+            {
+                word2beguessed: "Mehrweg",
+                wordsnotallowed: ["Becher", "wieder", "Einweg", "Kaffee", "Pfand"]
+            },
+            // ---- Fussball für Anfänger ----
+            {
+                word2beguessed: "Tor",
+                wordsnotallowed: ["Netz", "Ball", "schiessen", "Pfosten", "Treffer"]
+            },
+            {
+                word2beguessed: "Torwart",
+                wordsnotallowed: ["Handschuhe", "halten", "Kasten", "Keeper", "fangen"]
+            },
+            {
+                word2beguessed: "Elfmeter",
+                wordsnotallowed: ["Punkt", "schiessen", "Strafstoss", "Torwart", "Foul"]
+            },
+            {
+                word2beguessed: "Abseits",
+                wordsnotallowed: ["Regel", "Linie", "Verteidiger", "Fahne", "verboten"]
+            },
+            {
+                word2beguessed: "Schiedsrichter",
+                wordsnotallowed: ["Pfeife", "Karte", "Regeln", "entscheiden", "Spiel"]
+            },
+            {
+                word2beguessed: "Gelbe Karte",
+                wordsnotallowed: ["Verwarnung", "Foul", "Schiedsrichter", "rot", "zeigen"]
+            },
+            {
+                word2beguessed: "Rote Karte",
+                wordsnotallowed: ["Platzverweis", "Foul", "Schiedsrichter", "gelb", "raus"]
+            },
+            {
+                word2beguessed: "Ecke",
+                wordsnotallowed: ["Eckball", "Fahne", "Strafraum", "Flanke", "Seite"]
+            },
+            {
+                word2beguessed: "Weltmeisterschaft",
+                wordsnotallowed: ["WM", "vier Jahre", "Länder", "Pokal", "Turnier"]
+            },
+            {
+                word2beguessed: "Bundesliga",
+                wordsnotallowed: ["Deutschland", "Liga", "Bayern", "Saison", "Meister"]
+            },
+            {
+                word2beguessed: "Fallrückzieher",
+                wordsnotallowed: ["rückwärts", "Luft", "Kopf", "über", "akrobatisch"]
+            },
+            {
+                word2beguessed: "Kopfball",
+                wordsnotallowed: ["Kopf", "Flanke", "springen", "Tor", "Luft"]
+            },
+            {
+                word2beguessed: "Freistoss",
+                wordsnotallowed: ["Mauer", "Foul", "schiessen", "Schiedsrichter", "ruhend"]
+            },
+            {
+                word2beguessed: "Trikot",
+                wordsnotallowed: ["Hemd", "Nummer", "Mannschaft", "Farbe", "tragen"]
+            },
+            {
+                word2beguessed: "Stollenschuhe",
+                wordsnotallowed: ["Schuhe", "Rasen", "Stollen", "Fussball", "Halt"]
+            },
+            {
+                word2beguessed: "Stadion",
+                wordsnotallowed: ["Zuschauer", "Tribüne", "Arena", "Fans", "Spiel"]
+            },
+            {
+                word2beguessed: "Fans",
+                wordsnotallowed: ["Schal", "singen", "Kurve", "unterstützen", "Verein"]
+            },
+            {
+                word2beguessed: "Halbzeit",
+                wordsnotallowed: ["Pause", "45", "Minuten", "Kabine", "Hälfte"]
+            },
+            {
+                word2beguessed: "Verlängerung",
+                wordsnotallowed: ["30 Minuten", "unentschieden", "länger", "Elfmeterschiessen", "Pokal"]
+            },
+            {
+                word2beguessed: "Einwurf",
+                wordsnotallowed: ["Hände", "Seitenlinie", "werfen", "Aus", "Kopf"]
+            },
+            {
+                word2beguessed: "Eigentor",
+                wordsnotallowed: ["eigen", "falsch", "Pech", "Verteidiger", "Treffer"]
+            },
+            {
+                word2beguessed: "Flanke",
+                wordsnotallowed: ["Seite", "Strafraum", "Ball", "Kopfball", "hoch"]
+            },
+            {
+                word2beguessed: "Trainer",
+                wordsnotallowed: ["Coach", "Mannschaft", "Taktik", "Bank", "Aufstellung"]
+            },
+            {
+                word2beguessed: "Kapitän",
+                wordsnotallowed: ["Binde", "Arm", "Anführer", "Mannschaft", "Chef"]
+            },
+            {
+                word2beguessed: "Doppelpass",
+                wordsnotallowed: ["zweimal", "zurück", "Pass", "zwei", "Spieler"]
+            },
+            {
+                word2beguessed: "Mittelkreis",
+                wordsnotallowed: ["Anstoss", "Mitte", "Kreis", "Linie", "Feld"]
+            },
+            {
+                word2beguessed: "Hattrick",
+                wordsnotallowed: ["drei", "Tore", "Spieler", "Spiel", "nacheinander"]
+            },
+            {
+                word2beguessed: "Videobeweis",
+                wordsnotallowed: ["VAR", "Bildschirm", "Schiedsrichter", "Kamera", "überprüfen"]
+            },
+            {
+                word2beguessed: "Strafraum",
+                wordsnotallowed: ["Sechzehner", "Elfmeter", "Torwart", "Linie", "Bereich"]
+            },
+            {
+                word2beguessed: "Auswechslung",
+                wordsnotallowed: ["Bank", "rein", "raus", "Spieler", "Tafel"]
+            },
+            // ---- Schach für Anfänger ----
+            {
+                word2beguessed: "König",
+                wordsnotallowed: ["Krone", "schachmatt", "wichtig", "Figur", "schützen"]
+            },
+            {
+                word2beguessed: "Dame",
+                wordsnotallowed: ["Königin", "stark", "Figur", "alle Richtungen", "Frau"]
+            },
+            {
+                word2beguessed: "Turm",
+                wordsnotallowed: ["gerade", "Burg", "Ecke", "Rochade", "Figur"]
+            },
+            {
+                word2beguessed: "Läufer",
+                wordsnotallowed: ["schräg", "diagonal", "Figur", "Bischof", "Farbe"]
+            },
+            {
+                word2beguessed: "Springer",
+                wordsnotallowed: ["Pferd", "L", "springen", "Figur", "Rössel"]
+            },
+            {
+                word2beguessed: "Bauer",
+                wordsnotallowed: ["klein", "vorwärts", "acht", "Figur", "Umwandlung"]
+            },
+            {
+                word2beguessed: "Schachmatt",
+                wordsnotallowed: ["gewinnen", "König", "Ende", "schlagen", "aus"]
+            },
+            {
+                word2beguessed: "Schach",
+                wordsnotallowed: ["König", "bedroht", "Angriff", "sagen", "warnen"]
+            },
+            {
+                word2beguessed: "Rochade",
+                wordsnotallowed: ["König", "Turm", "tauschen", "Zug", "Sicherheit"]
+            },
+            {
+                word2beguessed: "Patt",
+                wordsnotallowed: ["unentschieden", "Zug", "König", "Remis", "nicht ziehen"]
+            },
+            {
+                word2beguessed: "Schachbrett",
+                wordsnotallowed: ["64", "Felder", "schwarz", "weiss", "Spielfeld"]
+            },
+            {
+                word2beguessed: "Schachuhr",
+                wordsnotallowed: ["Zeit", "drücken", "Uhr", "Bedenkzeit", "Knopf"]
+            },
+            {
+                word2beguessed: "Remis",
+                wordsnotallowed: ["unentschieden", "Gleichstand", "Patt", "halber Punkt", "Angebot"]
+            },
+            {
+                word2beguessed: "Eröffnung",
+                wordsnotallowed: ["Anfang", "Start", "Züge", "ersten", "Partie"]
+            },
+            {
+                word2beguessed: "Gabel",
+                wordsnotallowed: ["zwei", "gleichzeitig", "Springer", "angreifen", "Besteck"]
+            },
+            {
+                word2beguessed: "Opfer",
+                wordsnotallowed: ["hergeben", "Figur", "absichtlich", "Vorteil", "verlieren"]
+            },
+            {
+                word2beguessed: "Grossmeister",
+                wordsnotallowed: ["Titel", "Profi", "stark", "Meister", "Elo"]
+            },
+            {
+                word2beguessed: "Magnus Carlsen",
+                wordsnotallowed: ["Norwegen", "Weltmeister", "Schach", "bester", "Magnus"]
+            },
+            {
+                word2beguessed: "En passant",
+                wordsnotallowed: ["Bauer", "schlagen", "vorbei", "französisch", "Sonderregel"]
+            },
+            {
+                word2beguessed: "Bauernumwandlung",
+                wordsnotallowed: ["Bauer", "Dame", "letzte Reihe", "verwandeln", "Ende"]
+            },
+            {
+                word2beguessed: "Weiss",
+                wordsnotallowed: ["Farbe", "beginnt", "zuerst", "Figuren", "hell"]
+            },
+            {
+                word2beguessed: "Zug",
+                wordsnotallowed: ["ziehen", "Figur", "bewegen", "dran", "Bahn"]
+            },
+            {
+                word2beguessed: "Schlagen",
+                wordsnotallowed: ["nehmen", "Figur", "vom Brett", "fressen", "gewinnen"]
+            },
+            {
+                word2beguessed: "Zeitnot",
+                wordsnotallowed: ["Uhr", "knapp", "schnell", "Sekunden", "Bedenkzeit"]
+            },
+            {
+                word2beguessed: "Blitzschach",
+                wordsnotallowed: ["schnell", "Minuten", "Uhr", "kurz", "Gewitter"]
+            },
+            {
+                word2beguessed: "Schachcomputer",
+                wordsnotallowed: ["Programm", "KI", "Maschine", "Stockfish", "rechnen"]
+            },
+            {
+                word2beguessed: "Endspiel",
+                wordsnotallowed: ["Ende", "wenige Figuren", "König", "Schluss", "Partie"]
+            },
+            {
+                word2beguessed: "Damengambit",
+                wordsnotallowed: ["Netflix", "Serie", "Beth", "Eröffnung", "Dame"]
+            },
+            {
+                word2beguessed: "Turnier",
+                wordsnotallowed: ["Wettkampf", "Runden", "Spieler", "Sieger", "Pokal"]
+            },
+            {
+                word2beguessed: "Zugzwang",
+                wordsnotallowed: ["ziehen müssen", "schlecht", "Nachteil", "Zwang", "Zug"]
+            },
+            // ---- Drohnenbau für Anfänger ----
+            {
+                word2beguessed: "Propeller",
+                wordsnotallowed: ["drehen", "Flügel", "Luft", "Rotor", "Blatt"]
+            },
+            {
+                word2beguessed: "Motor",
+                wordsnotallowed: ["drehen", "Strom", "antreiben", "bürstenlos", "Kraft"]
+            },
+            {
+                word2beguessed: "Akku",
+                wordsnotallowed: ["Batterie", "laden", "Strom", "LiPo", "Zellen"]
+            },
+            {
+                word2beguessed: "Flugcontroller",
+                wordsnotallowed: ["Gehirn", "Platine", "steuern", "Elektronik", "Software"]
+            },
+            {
+                word2beguessed: "Fernsteuerung",
+                wordsnotallowed: ["Sender", "Knüppel", "Hand", "steuern", "Funk"]
+            },
+            {
+                word2beguessed: "FPV-Brille",
+                wordsnotallowed: ["Brille", "Video", "Augen", "sehen", "Kamera"]
+            },
+            {
+                word2beguessed: "Rahmen",
+                wordsnotallowed: ["Gestell", "Carbon", "Frame", "Arme", "Grundgerüst"]
+            },
+            {
+                word2beguessed: "Löten",
+                wordsnotallowed: ["Lötkolben", "Zinn", "heiss", "verbinden", "Kabel"]
+            },
+            {
+                word2beguessed: "Quadrokopter",
+                wordsnotallowed: ["vier", "Rotoren", "fliegen", "Drohne", "Propeller"]
+            },
+            {
+                word2beguessed: "Carbon",
+                wordsnotallowed: ["Kohlefaser", "leicht", "schwarz", "stabil", "Rahmen"]
+            },
+            {
+                word2beguessed: "Gyroskop",
+                wordsnotallowed: ["Lage", "Sensor", "Drehung", "stabil", "Gleichgewicht"]
+            },
+            {
+                word2beguessed: "Absturz",
+                wordsnotallowed: ["kaputt", "fallen", "Boden", "crash", "Unfall"]
+            },
+            {
+                word2beguessed: "Schwebeflug",
+                wordsnotallowed: ["still", "Luft", "Stelle", "halten", "hovern"]
+            },
+            {
+                word2beguessed: "Ladegerät",
+                wordsnotallowed: ["Akku", "laden", "Strom", "Kabel", "Steckdose"]
+            },
+            {
+                word2beguessed: "Antenne",
+                wordsnotallowed: ["Funk", "Signal", "Empfang", "Reichweite", "Stab"]
+            },
+            {
+                word2beguessed: "Kamera",
+                wordsnotallowed: ["Video", "Bild", "filmen", "Linse", "Foto"]
+            },
+            {
+                word2beguessed: "Reichweite",
+                wordsnotallowed: ["weit", "Signal", "Entfernung", "Kilometer", "Funk"]
+            },
+            {
+                word2beguessed: "Kabelbinder",
+                wordsnotallowed: ["Plastik", "festmachen", "zusammenbinden", "Kabel", "Zipp"]
+            },
+            {
+                word2beguessed: "Simulator",
+                wordsnotallowed: ["üben", "Computer", "virtuell", "Training", "Spiel"]
+            },
+            {
+                word2beguessed: "Schrauben",
+                wordsnotallowed: ["Gewinde", "Schraubenzieher", "festmachen", "Inbus", "drehen"]
+            },
+            {
+                word2beguessed: "Gas geben",
+                wordsnotallowed: ["Knüppel", "schneller", "Schub", "hoch", "Motor"]
+            },
+            {
+                word2beguessed: "Flugplatz",
+                wordsnotallowed: ["Wiese", "starten", "landen", "Flugzeug", "Gelände"]
+            },
+            {
+                word2beguessed: "Landung",
+                wordsnotallowed: ["Boden", "runter", "aufsetzen", "Ende", "Start"]
+            },
+            {
+                word2beguessed: "Akkuwarner",
+                wordsnotallowed: ["piepen", "leer", "Spannung", "Alarm", "Batterie"]
+            },
+            {
+                word2beguessed: "Lötzinn",
+                wordsnotallowed: ["Lötkolben", "Metall", "schmelzen", "Draht", "silber"]
+            },
+            {
+                word2beguessed: "Flugverbotszone",
+                wordsnotallowed: ["Flughafen", "verboten", "Gesetz", "Gebiet", "Regeln"]
+            },
+            {
+                word2beguessed: "Drohnenführerschein",
+                wordsnotallowed: ["Prüfung", "Online", "Ausweis", "Gesetz", "Pilot"]
+            },
+            {
+                word2beguessed: "Rotor",
+                wordsnotallowed: ["drehen", "Propeller", "Hubschrauber", "Blatt", "Luft"]
+            },
+            {
+                word2beguessed: "Flip",
+                wordsnotallowed: ["überschlagen", "drehen", "Kunststück", "Rolle", "Trick"]
+            },
+            {
+                word2beguessed: "Ersatzteile",
+                wordsnotallowed: ["kaputt", "neu", "Reserve", "Propeller", "austauschen"]
+            },
+            // ---- Bahn für Anfänger ----
+            {
+                word2beguessed: "Lokführer",
+                wordsnotallowed: ["fahren", "Zug", "Führerstand", "Beruf", "steuern"]
+            },
+            {
+                word2beguessed: "Fahrkarte",
+                wordsnotallowed: ["Ticket", "kaufen", "Schaffner", "Automat", "Preis"]
+            },
+            {
+                word2beguessed: "Bahnhof",
+                wordsnotallowed: ["Gleis", "Zug", "Halle", "Station", "warten"]
+            },
+            {
+                word2beguessed: "Gleis",
+                wordsnotallowed: ["Schienen", "Bahnsteig", "Nummer", "Zug", "Metall"]
+            },
+            {
+                word2beguessed: "Schaffner",
+                wordsnotallowed: ["Kontrolle", "Ticket", "Uniform", "Zug", "Zugbegleiter"]
+            },
+            {
+                word2beguessed: "Verspätung",
+                wordsnotallowed: ["zu spät", "Minuten", "warten", "Durchsage", "pünktlich"]
+            },
+            {
+                word2beguessed: "ICE",
+                wordsnotallowed: ["schnell", "weiss", "Intercity", "Deutsche Bahn", "Hochgeschwindigkeit"]
+            },
+            {
+                word2beguessed: "Dampflok",
+                wordsnotallowed: ["Dampf", "Kohle", "alt", "Schornstein", "pfeifen"]
+            },
+            {
+                word2beguessed: "Fahrplan",
+                wordsnotallowed: ["Zeiten", "Abfahrt", "Ankunft", "Tabelle", "Zug"]
+            },
+            {
+                word2beguessed: "Umsteigen",
+                wordsnotallowed: ["wechseln", "anderer Zug", "Anschluss", "Bahnsteig", "verpassen"]
+            },
+            {
+                word2beguessed: "Speisewagen",
+                wordsnotallowed: ["essen", "Bordbistro", "Kaffee", "Zug", "Restaurant"]
+            },
+            {
+                word2beguessed: "Bahnsteig",
+                wordsnotallowed: ["warten", "Gleis", "Kante", "Perron", "stehen"]
+            },
+            {
+                word2beguessed: "Weiche",
+                wordsnotallowed: ["Gleis", "abzweigen", "umstellen", "Richtung", "Schienen"]
+            },
+            {
+                word2beguessed: "Schranke",
+                wordsnotallowed: ["Bahnübergang", "runter", "Auto", "rot", "warten"]
+            },
+            {
+                word2beguessed: "Tunnel",
+                wordsnotallowed: ["dunkel", "Berg", "durch", "Röhre", "unterirdisch"]
+            },
+            {
+                word2beguessed: "Sitzplatzreservierung",
+                wordsnotallowed: ["Platz", "reservieren", "Nummer", "Wagen", "Sitz"]
+            },
+            {
+                word2beguessed: "S-Bahn",
+                wordsnotallowed: ["Stadt", "Nahverkehr", "Haltestelle", "schnell", "kurz"]
+            },
+            {
+                word2beguessed: "Strassenbahn",
+                wordsnotallowed: ["Tram", "Stadt", "Schienen", "Strasse", "Haltestelle"]
+            },
+            {
+                word2beguessed: "U-Bahn",
+                wordsnotallowed: ["unterirdisch", "Tunnel", "Stadt", "Metro", "Station"]
+            },
+            {
+                word2beguessed: "Güterzug",
+                wordsnotallowed: ["Waren", "Container", "lang", "transportieren", "Wagen"]
+            },
+            {
+                word2beguessed: "Nachtzug",
+                wordsnotallowed: ["schlafen", "Liegewagen", "Nacht", "Bett", "Reise"]
+            },
+            {
+                word2beguessed: "Durchsage",
+                wordsnotallowed: ["Lautsprecher", "sagen", "Bahnhof", "Achtung", "Ansage"]
+            },
+            {
+                word2beguessed: "Modelleisenbahn",
+                wordsnotallowed: ["klein", "Hobby", "Märklin", "Keller", "Spielzeug"]
+            },
+            {
+                word2beguessed: "Abteil",
+                wordsnotallowed: ["Zimmer", "Sitze", "Tür", "Wagen", "abgeschlossen"]
+            },
+            {
+                word2beguessed: "Stromabnehmer",
+                wordsnotallowed: ["Oberleitung", "Dach", "Strom", "Lok", "Bügel"]
+            },
+            {
+                word2beguessed: "Deutschlandticket",
+                wordsnotallowed: ["49", "Monat", "Nahverkehr", "Abo", "überall"]
+            },
+            {
+                word2beguessed: "Notbremse",
+                wordsnotallowed: ["Griff", "ziehen", "stoppen", "Notfall", "Strafe"]
+            },
+            {
+                word2beguessed: "Pendler",
+                wordsnotallowed: ["jeden Tag", "Arbeit", "fahren", "hin und zurück", "Zug"]
+            },
+            {
+                word2beguessed: "Bahncard",
+                wordsnotallowed: ["Rabatt", "Karte", "Prozent", "günstiger", "Deutsche Bahn"]
+            },
+            {
+                word2beguessed: "Lokomotive",
+                wordsnotallowed: ["ziehen", "vorne", "Lok", "Zug", "Motor"]
+            }
+        ];
+
+        // LocalStorage key
+        const STORAGE_KEY = 'christmas26_asked_questions';
+
+        // Game State
+        let gameState = {
+            wolpertingersScore: 0,
+            boarsScore: 0,
+            activeTeam: null,
+            timerSeconds: 90,
+            defaultTimer: 90,
+            currentTime: 90,
+            timerInterval: null,
+            isPaused: false,
+            isGameActive: false,
+            currentCardIndex: 0,
+            usedCards: [],
+            availableCards: [],
+            lastClickTime: 0,
+            isProcessingClick: false,
+            askedQuestions: [] // Track questions asked in current session
+        };
+
+        // LocalStorage functions
+        function getAskedQuestionsFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                return stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                console.error('Error reading from localStorage:', e);
+                return [];
+            }
+        }
+
+        function saveAskedQuestionToStorage(questionIndex) {
+            try {
+                const asked = getAskedQuestionsFromStorage();
+                if (!asked.includes(questionIndex)) {
+                    asked.push(questionIndex);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(asked));
+                }
+            } catch (e) {
+                console.error('Error saving to localStorage:', e);
+            }
+        }
+
+        function clearAskedQuestionsStorage() {
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {
+                console.error('Error clearing localStorage:', e);
+            }
+        }
+
+        function getAvailableQuestionCount() {
+            const askedFromStorage = getAskedQuestionsFromStorage();
+            return questions.length - askedFromStorage.length;
+        }
+
+        // Initialize available cards
+        function initializeCards() {
+            const askedFromStorage = getAskedQuestionsFromStorage();
+            
+            // Filter out already asked questions
+            gameState.availableCards = [];
+            for (let i = 0; i < questions.length; i++) {
+                if (!askedFromStorage.includes(i)) {
+                    gameState.availableCards.push(i);
+                }
+            }
+            
+            // If all questions have been asked, offer to reset
+            if (gameState.availableCards.length === 0) {
+                showResetQuestionsPrompt();
+                return false;
+            }
+            
+            shuffleArray(gameState.availableCards);
+            gameState.currentCardIndex = 0;
+            return true;
+        }
+
+        // Show prompt to reset questions
+        function showResetQuestionsPrompt() {
+            document.getElementById('card-container').innerHTML = `
+                <div class="game-over">
+                    <h2>🎯 Alle Fragen gespielt!</h2>
+                    <p>Es sind keine neuen Fragen mehr verfügbar.</p>
+                    <p>Möchtest du den Fragenpool zurücksetzen?</p>
+                    <button class="btn btn-primary" onclick="resetQuestionPool()">Fragenpool zurücksetzen</button>
+                </div>
+            `;
+        }
+
+        // Reset question pool
+        function resetQuestionPool() {
+            if (confirm('Wirklich alle gespielten Fragen zurücksetzen?')) {
+                clearAskedQuestionsStorage();
+                updateAvailableQuestionsDisplay();
+                document.getElementById('card-container').innerHTML = `
+                    <div class="game-message">
+                        ✅ Fragenpool zurückgesetzt!<br>
+                        👆 Tippe auf ein Team um zu starten!
+                    </div>
+                `;
+            }
+        }
+
+        // Update display of available questions
+        function updateAvailableQuestionsDisplay() {
+            const availableCount = getAvailableQuestionCount();
+            const totalCount = questions.length;
+            
+            // Add or update the display in timer section
+            let displayElement = document.getElementById('questions-available');
+            if (!displayElement) {
+                displayElement = document.createElement('div');
+                displayElement.id = 'questions-available';
+                displayElement.style.marginTop = '10px';
+                displayElement.style.fontSize = '1em';
+                displayElement.style.color = '#ffd700';
+                document.querySelector('.timer-section').appendChild(displayElement);
+            }
+            
+            displayElement.textContent = `📝 Verfügbare Fragen: ${availableCount}/${totalCount}`;
+            
+            if (availableCount < totalCount * 0.3) {
+                displayElement.style.color = '#ef4444';
+            } else {
+                displayElement.style.color = '#ffd700';
+            }
+        }
+
+        // Shuffle array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        // Adjust timer setting
+        function adjustTime(seconds) {
+            if (gameState.isGameActive) return;
+            
+            gameState.defaultTimer += seconds;
+            if (gameState.defaultTimer < 10) gameState.defaultTimer = 10;
+            if (gameState.defaultTimer > 300) gameState.defaultTimer = 300;
+            
+            gameState.timerSeconds = gameState.defaultTimer;
+            gameState.currentTime = gameState.defaultTimer;
+            updateTimerDisplay();
+            document.getElementById('timer-setting').textContent = gameState.defaultTimer + 's';
+        }
+
+        // Start game with selected team
+        function startGame(team) {
+            if (gameState.isGameActive) return;
+            
+            gameState.activeTeam = team;
+            gameState.isGameActive = true;
+            gameState.currentTime = gameState.timerSeconds;
+            
+            // Initialize cards - check if there are available questions
+            if (!initializeCards()) {
+                return; // No questions available
+            }
+            
+            // Update UI
+            document.getElementById('team-' + team).classList.add('active');
+            document.getElementById('pause-btn').style.display = 'inline-block';
+            document.getElementById('reset-btn').style.display = 'inline-block';
+            
+            // Disable timer adjustment buttons during game
+            document.getElementById('btn-decrease').disabled = true;
+            document.getElementById('btn-increase').disabled = true;
+            
+            // Remove click handlers from team sections during game
+            document.getElementById('team-wolpertingers').style.pointerEvents = 'none';
+            document.getElementById('team-boars').style.pointerEvents = 'none';
+            
+            // Show first card
+            showCard();
+            
+            // Start timer
+            startTimer();
+        }
+
+        // Show current card
+        function showCard() {
+            if (gameState.currentCardIndex >= gameState.availableCards.length) {
+                endGame();
+                return;
+            }
+            
+            const questionIndex = gameState.availableCards[gameState.currentCardIndex];
+            const question = questions[questionIndex];
+            
+            // Save this question as asked
+            if (!gameState.askedQuestions.includes(questionIndex)) {
+                saveAskedQuestionToStorage(questionIndex);
+                gameState.askedQuestions.push(questionIndex);
+                updateAvailableQuestionsDisplay();
+            }
+            
+            const cardHTML = `
+                <div class="card" id="game-card">
+                    <div class="card-word">${question.word2beguessed}</div>
+                    <div class="card-divider"></div>
+                    <div class="forbidden-words">
+                        ${question.wordsnotallowed.map(word => `<div class="forbidden-word">${word}</div>`).join('')}
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('card-container').innerHTML = cardHTML;
+            
+            // Add click handlers
+            const card = document.getElementById('game-card');
+            
+            let clickCount = 0;
+            let clickTimeout = null;
+            
+            card.addEventListener('click', function(e) {
+                clickCount++;
+                
+                if (clickCount === 1) {
+                    // Erster Klick - warte auf möglichen zweiten Klick
+                    clickTimeout = setTimeout(() => {
+                        // Nur ein Klick kam - Einzelklick (rot)
+                        handleSingleClick();
+                        clickCount = 0;
+                    }, 500); // 500ms Zeit für zweiten Klick
+                } else if (clickCount === 2) {
+                    // Zweiter Klick kam - Doppelklick (grün)
+                    clearTimeout(clickTimeout);
+                    handleDoubleClick();
+                    clickCount = 0;
+                }
+            });
+        }
+
+        // Single click - opponent scores
+        function handleSingleClick() {
+            const now = Date.now();
+            const CLICK_COOLDOWN = 1200; // 600ms cooldown
+            
+            // Verhindere schnelle aufeinanderfolgende Klicks
+            if (gameState.isProcessingClick || (now - gameState.lastClickTime < CLICK_COOLDOWN)) {
+                return;
+            }
+            
+            gameState.isProcessingClick = true;
+            gameState.lastClickTime = now;
+            
+            const card = document.getElementById('game-card');
+            card.classList.add('highlight-red');
+            
+            // Award point to non-active team
+            if (gameState.activeTeam === 'wolpertingers') {
+                gameState.boarsScore++;
+                document.getElementById('score-boars').textContent = gameState.boarsScore;
+            } else {
+                gameState.wolpertingersScore++;
+                document.getElementById('score-wolpertingers').textContent = gameState.wolpertingersScore;
+            }
+            
+            setTimeout(() => {
+                card.classList.remove('highlight-red');
+                nextCard();
+                gameState.isProcessingClick = false;
+            }, 500);
+        }
+
+        // Double click - active team scores
+        function handleDoubleClick() {
+            const now = Date.now();
+            const CLICK_COOLDOWN = 600; // 600ms cooldown
+            
+            // Verhindere schnelle aufeinanderfolgende Klicks
+            if (gameState.isProcessingClick || (now - gameState.lastClickTime < CLICK_COOLDOWN)) {
+                return;
+            }
+            
+            gameState.isProcessingClick = true;
+            gameState.lastClickTime = now;
+            
+            const card = document.getElementById('game-card');
+            card.classList.add('highlight-green');
+            
+            // Award point to active team
+            if (gameState.activeTeam === 'wolpertingers') {
+                gameState.wolpertingersScore++;
+                document.getElementById('score-wolpertingers').textContent = gameState.wolpertingersScore;
+            } else {
+                gameState.boarsScore++;
+                document.getElementById('score-boars').textContent = gameState.boarsScore;
+            }
+            
+            setTimeout(() => {
+                card.classList.remove('highlight-green');
+                nextCard();
+                gameState.isProcessingClick = false;
+            }, 500);
+        }
+
+        // Next card
+        function nextCard() {
+            if (!gameState.isGameActive || gameState.currentTime <= 0) return;
+            
+            gameState.currentCardIndex++;
+            
+            if (gameState.currentCardIndex >= gameState.availableCards.length) {
+                endGame();
+            } else {
+                showCard();
+            }
+        }
+
+        // Timer functions
+        function startTimer() {
+            if (gameState.timerInterval) clearInterval(gameState.timerInterval);
+            
+            gameState.timerInterval = setInterval(() => {
+                if (!gameState.isPaused) {
+                    gameState.currentTime--;
+                    updateTimerDisplay();
+                    
+                    if (gameState.currentTime <= 10) {
+                        document.getElementById('timer-display').classList.add('warning');
+                    }
+                    
+                    if (gameState.currentTime <= 0) {
+                        timerEnd();
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(gameState.currentTime / 60);
+            const seconds = gameState.currentTime % 60;
+            document.getElementById('timer-display').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function togglePause() {
+            if (!gameState.isGameActive) return;
+            
+            gameState.isPaused = !gameState.isPaused;
+            document.getElementById('pause-btn').textContent = gameState.isPaused ? 'Resume' : 'Pause';
+            document.getElementById('pause-btn').className = gameState.isPaused ? 'btn btn-primary' : 'btn btn-danger';
+        }
+
+        function timerEnd() {
+            clearInterval(gameState.timerInterval);
+            gameState.isGameActive = false;
+            
+            // Play alarm sound
+            playAlarmSound();
+            
+            // Switch teams or end game
+            document.getElementById('timer-display').classList.remove('warning');
+            document.getElementById('pause-btn').style.display = 'none';
+            document.getElementById('reset-btn').style.display = 'none';
+            
+            // Re-enable timer adjustment buttons
+            document.getElementById('btn-decrease').disabled = false;
+            document.getElementById('btn-increase').disabled = false;
+            
+            // Re-enable team selection
+            document.getElementById('team-wolpertingers').style.pointerEvents = 'auto';
+            document.getElementById('team-boars').style.pointerEvents = 'auto';
+            
+            // Remove active class
+            document.getElementById('team-wolpertingers').classList.remove('active');
+            document.getElementById('team-boars').classList.remove('active');
+            
+            // Check if game is over
+            if (gameState.currentCardIndex >= gameState.availableCards.length) {
+                endGame();
+            } else {
+                document.getElementById('card-container').innerHTML = `
+                    <div class="game-message">
+                        ⏰ Zeit abgelaufen!<br>
+                        👆 Tippe auf ein Team für die nächste Runde!
+                    </div>
+                `;
+            }
+        }
+
+        // Web Audio API - Fire Alarm Sound
+        function playAlarmSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const duration = 2; // 2 seconds
+            const startTime = audioContext.currentTime;
+            
+            // Create oscillator for siren effect
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Siren effect - alternating frequencies
+            oscillator.frequency.setValueAtTime(800, startTime);
+            for (let i = 0; i < 8; i++) {
+                const time = startTime + (i * 0.25);
+                oscillator.frequency.setValueAtTime(i % 2 === 0 ? 800 : 600, time);
+            }
+            
+            // Volume envelope
+            gainNode.gain.setValueAtTime(0.3, startTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+            
+            oscillator.start(startTime);
+            oscillator.stop(startTime + duration);
+        }
+
+        // End game
+        function endGame() {
+            clearInterval(gameState.timerInterval);
+            gameState.isGameActive = false;
+            
+            document.getElementById('timer-display').classList.remove('warning');
+            document.getElementById('pause-btn').style.display = 'none';            document.getElementById('reset-btn').style.display = 'none';
+            
+            // Re-enable timer adjustment buttons
+            document.getElementById('btn-decrease').disabled = false;
+            document.getElementById('btn-increase').disabled = false;            
+            // Re-enable team selection
+            document.getElementById('team-wolpertingers').style.pointerEvents = 'auto';
+            document.getElementById('team-boars').style.pointerEvents = 'auto';
+            
+            // Remove active class
+            document.getElementById('team-wolpertingers').classList.remove('active');
+            document.getElementById('team-boars').classList.remove('active');
+            
+            // Determine winner
+            let winnerText = '';
+            if (gameState.wolpertingersScore > gameState.boarsScore) {
+                winnerText = '🦌 Wolpertingers gewinnen! 🏆';
+            } else if (gameState.boarsScore > gameState.wolpertingersScore) {
+                winnerText = '🐗 Boars gewinnen! 🏆';
+            } else {
+                winnerText = '🤝 Unentschieden!';
+            }
+            
+            document.getElementById('card-container').innerHTML = `
+                <div class="game-over">
+                    <h2>🎮 SPIEL BEENDET! 🎮</h2>
+                    <p>${winnerText}</p>
+                    <p>Alle Karten wurden gespielt!</p>
+                    <button class="btn btn-primary" onclick="resetGame()">Neues Spiel</button>
+                </div>
+            `;
+        }
+
+        // Reset game
+        function resetGame() {
+            // Stop any active timer
+            if (gameState.timerInterval) {
+                clearInterval(gameState.timerInterval);
+            }
+            
+            gameState = {
+                wolpertingersScore: 0,
+                boarsScore: 0,
+                activeTeam: null,
+                timerSeconds: gameState.defaultTimer,
+                defaultTimer: gameState.defaultTimer,
+                currentTime: gameState.defaultTimer,
+                timerInterval: null,
+                isPaused: false,
+                isGameActive: false,
+                currentCardIndex: 0,
+                usedCards: [],
+                availableCards: [],
+                lastClickTime: 0,
+                isProcessingClick: false,
+                askedQuestions: []
+            };
+            
+            document.getElementById('score-wolpertingers').textContent = '0';
+            document.getElementById('score-boars').textContent = '0';
+            updateTimerDisplay();
+            
+            // Hide game buttons and re-enable timer adjustment
+            document.getElementById('pause-btn').style.display = 'none';
+            document.getElementById('reset-btn').style.display = 'none';
+            document.getElementById('btn-decrease').disabled = false;
+            document.getElementById('btn-increase').disabled = false;
+            document.getElementById('timer-display').classList.remove('warning');
+            
+            // Re-enable team selection
+            document.getElementById('team-wolpertingers').style.pointerEvents = 'auto';
+            document.getElementById('team-boars').style.pointerEvents = 'auto';
+            document.getElementById('team-wolpertingers').classList.remove('active');
+            document.getElementById('team-boars').classList.remove('active');
+            
+            document.getElementById('card-container').innerHTML = `
+                <div class="game-message">
+                    👆 Tippe auf ein Team um zu starten!
+                </div>
+            `;
+        }
+
+        // Initialize on load
+        updateTimerDisplay();
+        updateAvailableQuestionsDisplay();
+    </script>
+</body>
+</html>
